@@ -14,6 +14,7 @@ import { useAuth } from "./store/authStore";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import TypingExams from "./pages/TypingExams";
+import AdminApp from "./admin/AdminApp";
 
 export default function App() {
   const init = useAuth((s) => s.init);
@@ -26,6 +27,8 @@ export default function App() {
 
   return (
     <Routes>
+      <Route path="/admin/*" element={<AdminApp />} />
+
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         {/* Open to everyone: content + demo */}
@@ -37,7 +40,6 @@ export default function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-
         {/* Login required: the full lessons */}
         <Route
           path="/english"
@@ -57,6 +59,7 @@ export default function App() {
         />
         <Route path="*" element={<ComingSoon title="404 - Page Not Found" />} />
       </Route>
+
     </Routes>
   );
 }

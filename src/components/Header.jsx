@@ -15,7 +15,7 @@ export default function Header() {
     () => window.localStorage.getItem("typing-tutor-theme") === "dark"
   );
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, role, logout } = useAuth();
 
   const name = user?.user_metadata?.full_name || user?.email;
 
@@ -70,6 +70,14 @@ export default function Header() {
           {user ? (
             <>
               <span className="text-sm text-gray-700 max-w-[160px] truncate">Hi, {name}</span>
+              {role === "admin" && (
+                <Link
+                  to="/admin"
+                  className="px-3 py-2 text-sm font-medium text-blue-600 hover:text-blue-700"
+                >
+                  Admin
+                </Link>
+              )}
               <button
                 onClick={handleLogout}
                 className="px-4 py-2 text-sm font-medium border border-gray-300 rounded-md hover:bg-gray-100"
@@ -110,6 +118,11 @@ export default function Header() {
           {user ? (
             <>
               <span className="px-3 py-2 text-sm text-gray-500">Signed in as {name}</span>
+              {role === "admin" && (
+                <Link to="/admin" onClick={() => setOpen(false)} className="px-3 py-2 text-sm text-blue-600">
+                  Admin Panel
+                </Link>
+              )}
               <button onClick={handleLogout} className="px-3 py-2 text-sm border border-gray-300 rounded-md">
                 Logout
               </button>
