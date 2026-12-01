@@ -55,7 +55,12 @@ export default function GujaratiTyping() {
         <p className="text-sm text-gray-500 mb-4">{lesson.level} · Phonetic typing</p>
 
         {/* key={lesson.id} resets the box whenever the lesson changes */}
-        <GujaratiTypingBox key={lesson.id} lesson={lesson} onNext={hasNext ? () => setIndex(current + 1) : undefined} />
+        <GujaratiTypingBox
+          key={lesson.id}
+          roman={lesson.roman}
+          gu={lesson.gu}
+          onNext={hasNext ? () => setIndex(current + 1) : undefined}
+        />
       </section>
     </div>
   );

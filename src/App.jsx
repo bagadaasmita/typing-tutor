@@ -15,6 +15,7 @@ import About from "./pages/About";
 import Contact from "./pages/Contact";
 import TypingExams from "./pages/TypingExams";
 import AdminApp from "./admin/AdminApp";
+import ExamTest from "./pages/ExamTest";
 
 export default function App() {
   const init = useAuth((s) => s.init);
@@ -28,7 +29,6 @@ export default function App() {
   return (
     <Routes>
       <Route path="/admin/*" element={<AdminApp />} />
-
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
         {/* Open to everyone: content + demo */}
@@ -36,6 +36,7 @@ export default function App() {
         <Route path="/gujarati-typing" element={<GujaratiLanding />} />
         <Route path="/english-to-gujarati-typing" element={<ComingSoon title="English to Gujarati Typing" />} />
         <Route path="/typing-exams" element={<TypingExams />} />
+        <Route path="/typing-exams/:id" element={<ExamTest />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Login />} />

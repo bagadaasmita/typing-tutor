@@ -56,6 +56,12 @@ export function useTypingEngine(target, timeLimit = 0) {
     }
   };
 
+  const finish = () => {
+    if (finished) return;
+    setElapsed(startTime ? (Date.now() - startTime) / 1000 : 0);
+    setFinished(true);
+  };
+
   const reset = () => {
     setTyped("");
     setStartTime(null);
@@ -78,6 +84,7 @@ export function useTypingEngine(target, timeLimit = 0) {
   return {
     typed,
     handleChange,
+    finish,
     reset,
     wpm,
     accuracy,
