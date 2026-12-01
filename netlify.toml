@@ -1,0 +1,12 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Needed for React Router: without it, refreshing /typing-exams shows a 404
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import Faq from "../components/Faq";
 import GujaratiDemoTyper from "../components/GujaratiDemoTyper";
 import { gujaratiDrills } from "../data/gujaratiLessons";
 import { useAuth } from "../store/authStore";
