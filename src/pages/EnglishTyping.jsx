@@ -55,7 +55,12 @@ export default function EnglishTyping() {
         <p className="text-sm text-gray-500 mb-4">{lesson.level}</p>
 
         {/* key={lesson.id} resets the box whenever the lesson changes */}
-        <TypingBox key={lesson.id} text={lesson.text} onNext={hasNext ? () => setIndex(current + 1) : undefined} />
+        <TypingBox
+          key={lesson.id}
+          text={lesson.text}
+          onNext={hasNext ? () => setIndex(current + 1) : undefined}
+          track={{ kind: "lesson", language: "english", lessonId: lesson.id, title: lesson.title }}
+        />
       </section>
     </div>
   );

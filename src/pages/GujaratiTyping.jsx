@@ -57,9 +57,9 @@ export default function GujaratiTyping() {
         {/* key={lesson.id} resets the box whenever the lesson changes */}
         <GujaratiTypingBox
           key={lesson.id}
-          roman={lesson.roman}
-          gu={lesson.gu}
+          lesson={lesson}
           onNext={hasNext ? () => setIndex(current + 1) : undefined}
+          track={{ kind: "lesson", language: "gujarati", lessonId: lesson.id, title: lesson.title }}
         />
       </section>
     </div>

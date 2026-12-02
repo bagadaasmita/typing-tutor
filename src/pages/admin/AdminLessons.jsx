@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { supabase } from "../../lib/supabaseClient";
-import { transliterate } from "../../utils/gujaratiPhonetic";
+import { supabase } from "../lib/supabaseClient";
+import { transliterate } from "../utils/gujaratiPhonetic";
 
 const LEVELS = ["Beginner", "Intermediate", "Advanced"];
 

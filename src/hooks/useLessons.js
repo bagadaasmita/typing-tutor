@@ -5,6 +5,17 @@ import { gujaratiLessons } from "../data/gujaratiLessons";
 
 const BUNDLED = { english: englishLessons, gujarati: gujaratiLessons };
 
+// Gives up waiting for the server after this many milliseconds
+const TIMEOUT_MS = 8000;
+
+function withTimeout(promise, ms) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error("The server took too long to answer.")), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 // Every lesson gets the same shape, whether it comes from Supabase or from the built-in files:
 // { id, number, level, title, text, gu, roman }
 //   text = what an English lesson types, gu = the Gujarati text of a Gujarati lesson
@@ -41,15 +52,28 @@ export function useLessons(language) {
 
     async function load() {
       try {
-        const { data, error } = await supabase
-          .from("lessons")
-          .select("id, level, title, text_content, roman")
-          .eq("language", language)
-          .eq("is_published", true)
-          .order("sort_order", { ascending: true })
-          .order("id", { ascending: true });
+        const { data, error } = await withTimeout(
+          supabase
+            .from("lessons")
+            .select("id, level, title, text_content, roman")
+            .eq("language", language)
+            .eq("is_published", true)
+            .order("sort_order", { ascending: true })
+            .order("id", { ascending: true }),
+          TIMEOUT_MS
+        );
 
         if (error) throw error;
+
+        // An empty list usually means a permission or data problem, so keep learners practising
+        if (!data || data.length === 0) {
+          console.warn(
+            `No published ${language} lessons were returned by the server. Using the built-in lessons.`
+          );
+          if (active) setState({ language, lessons: fromBundled(language), offline: true });
+          return;
+        }
+
         if (active) setState({ language, lessons: data.map(fromRow), offline: false });
       } catch (e) {
         // If Supabase cannot be reached, the built-in lessons keep the site working
