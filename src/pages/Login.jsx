@@ -119,6 +119,11 @@ export default function Login() {
               placeholder="Your password"
               autoComplete="current-password"
             />
+            <div className="mt-2 text-right">
+              <Link to="/forgot-password" className="text-sm font-medium text-blue-600 hover:underline">
+                Forgot password?
+              </Link>
+            </div>
           </div>
 
           <button
