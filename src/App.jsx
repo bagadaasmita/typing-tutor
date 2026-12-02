@@ -10,12 +10,15 @@ import GujaratiLanding from "./pages/GujaratiLanding";
 import GujaratiTyping from "./pages/GujaratiTyping";
 import Register from "./pages/Register";
 import Login from "./pages/Login";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import { useAuth } from "./store/authStore";
 import About from "./pages/About";
 import Contact from "./pages/Contact";
 import TypingExams from "./pages/TypingExams";
 import AdminApp from "./admin/AdminApp";
 import ExamTest from "./pages/ExamTest";
+
 
 export default function App() {
   const init = useAuth((s) => s.init);
@@ -41,6 +44,8 @@ export default function App() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         {/* Login required: the full lessons */}
         <Route
           path="/english"
