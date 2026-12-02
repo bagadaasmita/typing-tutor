@@ -7,10 +7,6 @@ import LessonsManager from "./LessonsManager";
 import ExamPassagesManager from "./ExamPassagesManager";
 import AdminPlaceholder from "./AdminPlaceholder";
 
-// The Results page is optional: it is used only if the file src/admin/AdminResults.jsx exists
-const optional = import.meta.glob("./AdminResults.jsx", { eager: true });
-const AdminResults = optional["./AdminResults.jsx"]?.default;
-
 export default function AdminApp() {
   return (
     <AdminRoute>
@@ -20,10 +16,7 @@ export default function AdminApp() {
           <Route path="users" element={<AdminUsers />} />
           <Route path="lessons" element={<LessonsManager />} />
           <Route path="exams" element={<ExamPassagesManager />} />
-          <Route
-            path="results"
-            element={AdminResults ? <AdminResults /> : <AdminPlaceholder title="Results" />}
-          />
+          <Route path="results" element={<AdminPlaceholder title="Results" />} />
           <Route path="*" element={<AdminPlaceholder title="Page not found" />} />
         </Route>
       </Routes>
