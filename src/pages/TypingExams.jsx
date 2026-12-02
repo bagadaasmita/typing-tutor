@@ -10,13 +10,21 @@ import {
 } from "../data/examsInfo";
 import { printPassage } from "../utils/printPassage";
 import { useAuth } from "../store/authStore";
+import { useExamList } from "../hooks/useExamPassages";
 
 const minutes = MOCK_SECONDS / 60;
 
 export default function TypingExams() {
   const [selectedId, setSelectedId] = useState(exams[0].id);
+  const [testLanguage, setTestLanguage] = useState("english");
   const [printMode, setPrintMode] = useState(false);
   const [running, setRunning] = useState(false);
+  const {
+    items: gujaratiPassages,
+    error: gujaratiError,
+    loading: gujaratiLoading,
+    retry: retryGujaratiPassages,
+  } = useExamList("gujarati");
 
   const { hash } = useLocation();
   const user = useAuth((s) => s.user);
@@ -228,70 +236,126 @@ export default function TypingExams() {
         </h2>
 
         <p className="mt-2 text-gray-600">
-          Choose an exam, then start the test. A passage appears
-          with a {minutes}-minute countdown. Type it as fast and as
-          accurately as you can. At the end you will see your{" "}
-          <b>Net WPM</b> and <b>accuracy</b>.
+          Choose a language and exam passage, then start the test. Type
+          as fast and accurately as you can to see your speed and accuracy.
         </p>
 
-        <div className="mt-5 grid gap-4 sm:grid-cols-[minmax(0,320px)_1fr] items-end">
-
-          <label className="block text-sm font-medium text-gray-700">
-
-            Choose exam
-
-            <select
-              value={selectedId}
-              onChange={(e) => setSelectedId(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2"
-            >
-              {exams.map((e) => (
-                <option key={e.id} value={e.id}>
-                  {e.name}
-                </option>
-              ))}
-            </select>
-
-          </label>
-
-          <div className="flex flex-wrap gap-3">
-
+        <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Typing test language">
+          {[
+            ["english", "English"],
+            ["gujarati", "Gujarati"],
+          ].map(([language, label]) => (
             <button
+              key={language}
               type="button"
-              onClick={() => setRunning(true)}
-              className="px-5 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700"
+              onClick={() => setTestLanguage(language)}
+              aria-pressed={testLanguage === language}
+              className={`px-4 py-2 rounded-lg border font-medium ${
+                testLanguage === language
+                  ? "bg-blue-600 text-white border-blue-600"
+                  : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+              }`}
             >
-              Start {minutes}-Minute Test
+              {label}
             </button>
-
-            <button
-              type="button"
-              onClick={() => printPassage(exam.name, exam.passage)}
-              className="px-5 py-2 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50"
-            >
-              🖨 Print reference passage
-            </button>
-
-          </div>
-
+          ))}
         </div>
 
-        <label className="mt-5 flex items-start gap-3 text-sm text-gray-700 cursor-pointer">
+        {testLanguage === "english" ? (
+          <>
+            <div className="mt-5 grid gap-4 sm:grid-cols-[minmax(0,320px)_1fr] items-end">
+              <label className="block text-sm font-medium text-gray-700">
 
-          <input
-            type="checkbox"
-            checked={printMode}
-            onChange={(e) => setPrintMode(e.target.checked)}
-            className="mt-1 h-4 w-4"
-          />
+                Choose exam
 
-          <span>
-            <b>Print mode</b>: like the real exam, the on-screen
-            passage is hidden and you type from your{" "}
-            <i>printed</i> copy. Print the passage first, then start.
-          </span>
+                <select
+                  value={selectedId}
+                  onChange={(e) => setSelectedId(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2"
+                >
+                  {exams.map((e) => (
+                    <option key={e.id} value={e.id}>
+                      {e.name}
+                    </option>
+                  ))}
+                </select>
 
-        </label>
+              </label>
+
+              <div className="flex flex-wrap gap-3">
+
+                <button
+                  type="button"
+                  onClick={() => setRunning(true)}
+                  className="px-5 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700"
+                >
+                  Start {minutes}-Minute Test
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => printPassage(exam.name, exam.passage)}
+                  className="px-5 py-2 border border-gray-300 rounded-lg font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  🖨 Print reference passage
+                </button>
+
+              </div>
+            </div>
+
+            <label className="mt-5 flex items-start gap-3 text-sm text-gray-700 cursor-pointer">
+
+              <input
+                type="checkbox"
+                checked={printMode}
+                onChange={(e) => setPrintMode(e.target.checked)}
+                className="mt-1 h-4 w-4"
+              />
+
+              <span>
+                <b>Print mode</b>: like the real exam, the on-screen
+                passage is hidden and you type from your{" "}
+                <i>printed</i> copy. Print the passage first, then start.
+              </span>
+
+            </label>
+          </>
+        ) : (
+          <div className="mt-5">
+            {gujaratiError ? (
+              <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                <p>Gujarati passages could not be loaded: {gujaratiError}</p>
+                <button type="button" onClick={retryGujaratiPassages} className="mt-2 font-semibold underline">
+                  Try again
+                </button>
+              </div>
+            ) : gujaratiLoading ? (
+              <p className="text-sm text-gray-500">Loading Gujarati passages...</p>
+            ) : gujaratiPassages.length === 0 ? (
+              <p className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
+                No Gujarati exam passages are published yet. An administrator can add and publish them from Admin → Exam passages.
+              </p>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {gujaratiPassages.map((passage) => (
+                  <article key={passage.id} className="rounded-lg border border-gray-200 p-4">
+                    <h3 className="gu font-semibold text-gray-900">{passage.title}</h3>
+                    <p className="mt-1 text-sm text-gray-600">{passage.exam_name}</p>
+                    <p className="mt-1 text-xs text-gray-500">
+                      {Math.round(passage.duration_seconds / 60)} min
+                    </p>
+                    <Link
+                      to={`/typing-exams/${passage.id}`}
+                      className="mt-3 inline-block rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                    >
+                      Start Gujarati test
+                    </Link>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
       </section>
 
